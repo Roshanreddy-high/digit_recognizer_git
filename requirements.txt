@@ -1,0 +1,9 @@
+torch
+torchvision
+pandas
+scikit-learn
+tqdm
+numpy
+flask
+pillow
+kaggle

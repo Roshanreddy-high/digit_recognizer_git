@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Digit Draw & Predict</title>
+    <style>
+      body { font-family: Arial, sans-serif; display:flex; gap:24px; padding:24px }
+      #canvas { border:1px solid #333; touch-action: none }
+      .controls { display:flex; flex-direction:column; gap:8px }
+    </style>
+  </head>
+  <body>
+    <div>
+      <canvas id="canvas" width="280" height="280"></canvas>
+      <div style="margin-top:8px">
+        <button id="clearBtn">Clear</button>
+        <button id="predictBtn">Predict</button>
+      </div>
+    </div>
+    <div class="controls">
+      <h3>Prediction</h3>
+      <div id="result">Draw a digit and click Predict</div>
+    </div>
+
+    <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = 'black'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+    let drawing = false;
+    function pos(e){
+      const r = canvas.getBoundingClientRect();
+      if (e.touches) e = e.touches[0];
+      return {x: (e.clientX - r.left), y: (e.clientY - r.top)};
+    }
+    canvas.addEventListener('pointerdown', e=>{drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y);});
+    canvas.addEventListener('pointermove', e=>{ if(!drawing) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+    canvas.addEventListener('pointerup', ()=>drawing=false);
+    canvas.addEventListener('pointerleave', ()=>drawing=false);
+
+    document.getElementById('clearBtn').onclick = ()=>{ ctx.fillStyle='white'; ctx.fillRect(0,0,canvas.width,canvas.height); document.getElementById('result').textContent='Draw a digit and click Predict'; }
+
+    document.getElementById('predictBtn').onclick = async ()=>{
+      const data = canvas.toDataURL('image/png');
+      document.getElementById('result').textContent = 'Predicting...';
+      const res = await fetch('/predict', {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({image: data})});
+      const j = await res.json();
+      if (j.error) { document.getElementById('result').textContent = 'Error: ' + j.error; return; }
+      document.getElementById('result').textContent = 'Predicted: ' + j.label;
+    }
+    </script>
+  </body>
+</html>

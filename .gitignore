@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual env
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Data and artifacts
+data/
+models/
+
+# Do not commit Kaggle credentials
+.kaggle/
+kaggle.json
+
+# Large CSVs (if not using LFS)
+*.csv
+
+# OS
+.DS_Store
+Thumbs.db
